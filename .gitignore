@@ -1,0 +1,11 @@
+# local run artifacts
+runs/
+reports/
+*.log
+
+# secrets / local env
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc

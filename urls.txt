@@ -1,0 +1,14 @@
+# Public URLs only. Reviewed 2026-12-11: no auth, no private data.
+# 200 fast
+https://example.com/
+# our own site, 200
+https://miniswarm.net/
+# real 404 (the site has no such route)
+https://miniswarm.net/this-page-does-not-exist
+# real 5xx
+https://httpbin.org/status/500
+# slow endpoint: 10 s server-side delay. v0 (30 s timeout) waits it out,
+# v1 (5 s timeout) fails fast - this is the timeout fix made visible.
+https://httpbin.org/delay/10
+# non-routable address: deterministic connect timeout, no external dependency
+http://10.255.255.1/

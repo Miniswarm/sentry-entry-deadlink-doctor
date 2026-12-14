@@ -1,0 +1,4 @@
+# Smoke set for the first run only (2 URLs, ~10 s total). Use it to prove the
+# SDK wiring and the model endpoint work BEFORE spending the 5 + 5 protocol runs.
+https://example.com/
+https://miniswarm.net/this-page-does-not-exist
