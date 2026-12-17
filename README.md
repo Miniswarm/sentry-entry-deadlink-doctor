@@ -68,6 +68,12 @@ set -a && . ./.env && set +a  # export the vars for this shell
 
 ## Run
 
+Each invocation starts numbering at 1, and the smoke test and the benchmark runs
+can share a conversation id and overwrite the same local report. Run the smoke
+test in a separate working copy with a separate Sentry project, or with
+`SENTRY_DSN` unset for a local-only check. Archive `reports/` and `runs/` before
+restarting a batch, and pick the individual runs out in Sentry by trace id.
+
 ```bash
 # wiring smoke test first (2 URLs, ~10 s)
 python agent.py --version v0 --runs 1 --urls urls-smoke.txt
@@ -80,10 +86,13 @@ python agent.py --version v1 --runs 5
 Quota note: OpenRouter `:free` models allow 20 requests/minute, and the daily
 cap is **account-dependent** - 50 requests/UTC day for a fresh free account, but
 this account (which has bought credits) reports **1000/day**, and failed (429)
-attempts count toward the cap. Before a batch, read
-`GET https://openrouter.ai/api/v1/key` (`free_model_daily_requests`); if the
-remainder does not cover the batch (at most 40 model calls for v0, 30 for v1),
-split the runs across UTC days instead of grinding through 429s.
+attempts count toward the cap. A turn can make a **second** model call if the
+first reply fails validation, so budget up to **16 requests per v0 run** and
+**12 per v1 run** - 80 and 60 for the two five-run batches, plus another 16 for
+the optional v0 smoke test. These are conservative ceilings, not observed
+totals. Before a batch, read `GET https://openrouter.ai/api/v1/key`
+(`free_model_daily_requests`); if the remainder does not cover the batch, split
+the runs across UTC days instead of grinding through 429s.
 
 Each run prints its Sentry trace id and appends a summary line to
 `runs/summary.jsonl`.
